@@ -1,0 +1,31 @@
+name: Publish LightEase 10.7 beta
+on:
+  push:
+    branches: [publish-10.7-beta]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Sarilla-Tal-Rasha/LightEase' && github.actor == 'Sarilla-Tal-Rasha'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: Sarilla-Tal-Rasha/LightEase
+    steps:
+      - name: Verify binary and attach to prerelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=LightEase10.7.exe
+          checksum=85acb5ab8b76df511eb7716c50679f193c114e9daefe48b5459bb54f50915860
+          repo="repos/$GH_REPO"
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "714d29e2d9edcf1d4c099e1b7ea18e3068785cc8"
+          gh api "$repo/git/blobs/b965bb148ba3aea6c17ea5181e3d819be572d98d" --jq .content | base64 -d > "$file"
+          echo "$checksum  $file" | sha256sum --check
+          draft=$(gh api "$repo/releases" --jq '.[] | select(.draft and .name=="随光 LightEase 10.7 · 公开测试版" and (.assets|length)==0) | .id')
+          [[ "$draft" =~ ^[0-9]+$ ]]
+          asset=$(gh api "https://uploads.github.com/$repo/releases/$draft/assets?name=$file" -X POST -H 'Content-Type: application/octet-stream' --input "$file" --jq .id)
+          gh api "$repo/releases/assets/$asset" -H 'Accept: application/octet-stream' > verify.exe
+          echo "$checksum  verify.exe" | sha256sum --check
+          gh api "$repo/releases/$draft" -X PATCH -f tag_name=v10.7-beta -f target_commitish=714d29e2d9edcf1d4c099e1b7ea18e3068785cc8 -F prerelease=true -F draft=false --jq .html_url
