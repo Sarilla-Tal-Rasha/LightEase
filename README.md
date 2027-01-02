@@ -4,7 +4,7 @@
 
 **[下载随光 10.8 测试版 · Windows EXE](https://github.com/Sarilla-Tal-Rasha/LightEase/releases/download/v10.8-beta/LightEase10.8.exe)**　·　[版本说明与校验值](https://github.com/Sarilla-Tal-Rasha/LightEase/releases/tag/v10.8-beta)　·　[反馈问题](https://github.com/Sarilla-Tal-Rasha/LightEase/issues)
 
-单文件运行，无需安装。此仓库用于分发测试版和收集反馈，暂不公开应用源码。
+单文件运行，无需安装。应用源码采用 [MIT 许可证](LICENSE)，欢迎查看源码、提交改进和反馈机型兼容性。
 
 ![随光 10.8 主界面，显示测光、亮度曲线和自动调节设置](preview.png?v=10.8)
 
@@ -36,3 +36,18 @@
 面向支持 WMI 内屏亮度控制的 Windows 10/11 笔记本。已在 LG gram 上进行实机测试，其他品牌、外接屏和特殊驱动的兼容性仍需验证。测试版尚未数字签名，请核对下载来源和发布页校验值。
 
 如果亮度异常，请先暂停自动调节，用系统亮度键恢复。反馈时请提供电脑型号、Windows 版本、测光模式和复现步骤。请勿上传相机画面、序列号或完整配置文件。
+
+
+## 从源码构建
+
+在 Windows 10/11 上下载并解压仓库，在包含 `build.ps1` 的文件夹中打开 64 位 Windows PowerShell。构建使用系统的 .NET Framework C# 编译器和 Windows 元数据。
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .uild.ps1 -Test
+~~~
+
+看到 `Offline tests passed.` 表示离线测试通过。程序生成在 `%LOCALAPPDATA%\LightEaseDev.8\LightEase.exe`。仅编译可省略 `-Test`。加上 `-Preview` 可生成模拟界面，显式指定 `-CameraCheck` 会尝试打开摄像头。
+
+应用代码在 [src](src)，离线测试和实机检查在 [tests](tests)，预览工具在 [tools](tools)。
+
+10.8 测试版发布后才首次公开源码。请从 [main 分支下载源码](https://github.com/Sarilla-Tal-Rasha/LightEase/archive/refs/heads/main.zip)。旧标签 v10.8-beta 和 v10.7-beta 的自动源码包只含当时的发布资料。
